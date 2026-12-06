@@ -65,6 +65,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Complete trade workflow audit for order lifecycle, shipment-derived fulfillment, trade-document revision/approval/send/export, quote-history pricing snapshots and customs export.
 - [x] Complete trade-document/quote-history/customs export route audit pass 7: CRUD, revisions, conversions, approval, send records, Excel templates/assets, quote pricing snapshots and independent customs export policy (see `TRADE_DOCUMENTS_AUDIT_PASS7.md`).
 - [x] Complete email and outreach audit pass 8: mailbox credentials, IMAP sync, mail center, outbound idempotency, reply/bounce stages, approval-gated batches, auto-running plan risk and NocoBase outbox design (see `EMAIL_OUTREACH_AUDIT_PASS8.md`).
+- [x] Complete prospect sourcing/qualification audit pass 9: provider query planning, candidate identity/dedup, contact evidence, ICP/contactability approval, idempotent lead conversion and worker/queue recovery (see `PROSPECT_SOURCING_QUALIFICATION_AUDIT_PASS9.md`).
 - [ ] Trace all remaining persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
 - [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
 - [ ] Complete lockfile-level third-party license/provenance review.
@@ -93,6 +94,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [Carrier tracking and shipment OCR audit pass 6](./CARRIER_TRACKING_OCR_AUDIT_PASS6.md)
 - [Trade documents, quote history and customs export audit pass 7](./TRADE_DOCUMENTS_AUDIT_PASS7.md)
 - [Email, mail center and customer outreach audit pass 8](./EMAIL_OUTREACH_AUDIT_PASS8.md)
+- [Prospect sourcing, qualification and worker audit pass 9](./PROSPECT_SOURCING_QUALIFICATION_AUDIT_PASS9.md)
 - [Integration center and worker audit](./INTEGRATION_AUDIT.md)
 - [Integration HTTP route-level audit](./INTEGRATION_HTTP_ROUTE_AUDIT.md)
 - [Integration Control Plane and Local Runner service audit](./INTEGRATION_SERVICE_AUDIT.md)
