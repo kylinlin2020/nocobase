@@ -84,6 +84,8 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [Test coverage inventory](./TEST_COVERAGE_AUDIT.md)
 - [Security and license constraints](./SECURITY_AND_LICENSE.md)
 - [Implemented vs deferred scope](./SCOPE_AND_ROADMAP.md)
+- [NocoBase Default App Template and optional capability audit](./NOCOBASE_PLATFORM_AUDIT.md)
+
 
 ## Acceptance standard
 
