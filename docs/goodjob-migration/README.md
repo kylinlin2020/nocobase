@@ -70,6 +70,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Complete CRM conversion/order lifecycle audit pass 11: lead-to-customer conversion, customer pool claim/release/transfer boundary, deal won/lost/archive lifecycle, won-deal order handoff, order backfill and referential-integrity requirements (see `CRM_CONVERSION_ORDER_LIFECYCLE_AUDIT_PASS11.md`).
 - [x] Complete customer contacts/channels and activity audit pass 12: scalar customer contact fields, separate Communication identities, activity persistence/edit/retraction and dependency-safe deletion (see `CUSTOMER_CONTACTS_CHANNELS_ACTIVITY_AUDIT_PASS12.md`).
 - [x] Complete IAM/organization/permission/data-scope audit pass 13: tenant memberships, organization tree, multi-role grants, temporary permissions, authorization revisions, audit and platform support boundary (see `IAM_ORGANIZATION_PERMISSION_SCOPE_AUDIT_PASS13.md`).
+- [x] Complete file center/storage/knowledge asset audit pass 14: resumable upload, ACL, references, versioning, derivatives, retention, share links and file operations (see `FILE_CENTER_STORAGE_KNOWLEDGE_ASSETS_AUDIT_PASS14.md`).
 - [ ] Trace all remaining persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
 - [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
 - [ ] Complete lockfile-level third-party license/provenance review.
