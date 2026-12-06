@@ -132,3 +132,11 @@ Source: `backend/src/integrations/integration-service.ts`.
 ## Approval nonce clarification
 
 The service generates a random value and stores only its SHA-256 hash in `single_use_nonce_hash`; the inspected approve HTTP contract does not accept a nonce value. The actual one-time approval gate is the locked pending-state compare-and-set plus frozen-input/policy/user/grant revalidation. Therefore the nonce column is not demonstrated as a bearer nonce consumed by the approver. Treat it as an opaque unique audit/security field unless another consumer is found; do not claim it independently enforces approval authorization.
+
+
+## Source test coverage cross-check
+
+- `backend/src/integrations/integration-approval-service-test.ts` exercises the service contract with a fake repository: secret egress denial, frozen approval preview, cross-team visibility, approval single-use, queue-once behavior, changed-context cancellation and unknown-outcome reconciliation.
+- `backend/src/integrations/integration-service-test.ts` exercises integration service flows using an in-memory/fake repository, including daily usage counters and writeback processing.
+- These tests are valuable service-level behavior checks but do **not** execute the MySQL repository SQL or prove InnoDB lock/rollback/unique-index behavior. No dedicated MySQL repository integration test was located in the inspected integration test files.
+- Consequently, the approval partial-commit branch, duplicate webhook payload collision, quota boundary under concurrent SQL transactions and multi-worker writeback behavior need real MySQL integration tests; fake repositories cannot validate these concurrency properties.
