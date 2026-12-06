@@ -111,7 +111,7 @@ Reuse NocoBase Agents/Knowledge only after comparing the existing behavior and s
 
 - [x] 15 route modules enumerated and endpoint declaration counts recorded.
 - [x] High-value CRM, sales, prospecting, trade, IAM, mail, file, agent and learning route groups summarized.
-- [ ] Remaining 14 registered route modules extracted.
+- [x] Remaining 14 registered route modules extracted.
 - [ ] For all route declarations, capture validation schemas, auth middleware, authorization predicate, side effects and persistence behavior.
 - [ ] Link each endpoint to its existing test file/case.
 - [ ] Define destination NocoBase API path and service method for each behavior.
