@@ -85,3 +85,14 @@ The source root `NOTICE` expressly distinguishes the Apache-2.0 core from the se
 - [ ] Audit every direct/transitive dependency in both lockfiles and map license provenance to copied code.
 - [ ] Decide whether the independent Communication service is retained, reimplemented, or replaced with an official API adapter.
 - [ ] Complete threat model and security test mapping before enabling external write actions.
+
+
+## 6. Seed/demo account handling
+
+The source `backend/src/data.ts` contains seeded/demo users with sample passwords. These are development/demo fixtures, not credentials to migrate into a production NocoBase deployment. The migration must:
+
+- Never copy sample passwords or seeded demo account secrets into production.
+- Create the initial administrator through the NocoBase installer/bootstrap process or a secure one-time provisioning flow.
+- Import legitimate user identities without importing legacy password hashes unless a separately reviewed, compatible password-hash migration is implemented.
+- Require password reset/invitation for migrated users and invalidate legacy sessions/tokens.
+- Ensure demo fixtures are isolated to an explicitly enabled demo/test seed and cannot run in production.
