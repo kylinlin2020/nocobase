@@ -160,7 +160,7 @@ OAuth transaction state, encrypted credentials and raw secret material should be
 | Notifications | Notification/In-app notification | GoodJob reminder rules, delivery preferences and retry |
 | Email/mailboxes | Mail plugin | Mailbox OAuth, inbound sync, sales journey and reply attribution |
 | Agent runtime | Agents plugin | GoodJob business tools, mission semantics, memory scopes, governance |
-| Knowledge | Knowledge plugin | Sales resources, vocabulary, training and publication policy |
+| Knowledge | Optional `@nocobase/app-plugin-knowledge` (not registered by Default Template) | Sales resources, vocabulary, training and publication policy |
 | Scheduled work | Scheduler/Jobs | Prospect execution leases, provider ledgers, retries and recovery |
 | Approvals | Approval plugin | Existing GoodJob approval definitions, snapshots and business-bound approval evidence |
 
