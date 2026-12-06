@@ -1,6 +1,6 @@
 # GoodJob Backend API Surface — Route Audit Pass 1
 
-Source revision: `huangguojia/GoodJob@master`. Route declarations were extracted from the 15 route modules listed below. The 495 count is the number of literal `app.<method>()` declarations found in these files; dynamic template-string route paths are recorded as declarations but their expanded variants require follow-up tracing. This is not the total API count for the repository.
+Source revision: `huangguojia/GoodJob@master`. Route declarations were extracted from the 15 route modules listed below. The 495 count in the first pass covered the 15 route modules listed in that section. A second pass enumerated all 29 registered route modules and found 701 literal route declarations in total; see the remaining-module section below. Dynamic template-string route paths are recorded as declarations but their expanded variants require follow-up tracing.
 
 ## Route module coverage
 
@@ -116,3 +116,43 @@ Reuse NocoBase Agents/Knowledge only after comparing the existing behavior and s
 - [ ] Link each endpoint to its existing test file/case.
 - [ ] Define destination NocoBase API path and service method for each behavior.
 - [ ] Identify API contracts that should be retired or maintained as a migration compatibility adapter.
+
+
+## Remaining 14 registered route modules
+
+| Source route module | Literal route declarations | Main capability |
+| --- | ---: | --- |
+| `communication.ts` | 27 | WeCom command gateway, WhatsApp threads/messages/bindings, translation, follow-up sync |
+| `prospect-list.ts` | 29 | Prospect touchpoints, replies, background research, enrichment, identity bootstrap, qualification and batch updates |
+| `system.ts` | 27 | Health, exchange-rate snapshot, updates, database import/backup/maintenance, system/company settings |
+| `auth.ts` | 11 | Login/logout, MFA enrollment/verification, current user and profile |
+| `ai-engine.ts` | 8 | AI engine acquisition, background research, tender daily run, engine settings and jobs |
+| `leads.ts` | 18 | Lead intake, assignment, restore/delete, activities, social touch, email, conversion |
+| `lead-ads.ts` | 4 | Lead Ads webhook/settings/list |
+| `kb.ts` | 15 | Knowledge extraction/training, candidate review/publish/revoke, knowledge base management |
+| `exchange.ts` | 8 | External exchange endpoints, outbound messages, inbound callback and message history |
+| `packaging-plans.ts` | 4 | Packaging plan CRUD and bulk delete |
+| `tools.ts` | 28 | OCR batch/jobs, business-card OCR, product/shipment tools, AI config and logs |
+| `organizations.ts` | 8 | Organization identity conflicts, identity profile, aliases, relations and website opportunity scraping |
+| `notify.ts` | 3 | WeCom notification configuration and test |
+| `social.ts` | 16 | Meta app/OAuth, page/ad-account/lead form access, leadgen subscription, webhooks and data deletion |
+
+The complete route registration list in `backend/src/server.ts` contains 29 modules. The route declaration scan found 701 literal `app.<method>()` declarations across those 29 modules (495 in the first 15 modules and 206 in the remaining 14). Template-string routes are counted as one declaration; their runtime variants are not expanded.
+
+## Additional high-value behaviors
+
+- **Lead qualification and identity bootstrap:** prospect list APIs expose qualification, ICP assessment approval, channel/contactability decisions, suppression, website probing and reconciliation of identity-bootstrap attempts. These must not be collapsed into a generic prospect edit form.
+- **Meta Lead Ads:** OAuth connection, pages/ad accounts/forms, leadgen subscription, webhook validation, deauthorization and data-deletion callback handling require a provider-specific security boundary.
+- **Knowledge training pipeline:** extraction creates candidates; human review/publish/revoke controls the canonical knowledge base. Preserve provenance and approval state.
+- **OCR utilities:** business-card and shipment OCR include image/job lifecycle and explicit sync-to-lead behavior. OCR recognition must remain separate from committing a lead/customer.
+- **Exchange and notification gateways:** inbound callbacks and outbound messages require authentication, replay protection, message status and delivery audit.
+- **System maintenance:** backup, import, maintenance and update operations are privileged platform actions, not ordinary CRM user CRUD.
+
+## Full route-module completion status
+
+- [x] All 29 registered route modules in `backend/src/server.ts` enumerated.
+- [x] Literal route declarations extracted from all 29 modules (701 declarations).
+- [ ] Dynamic template route variants and any router-level middleware aliases resolved.
+- [ ] Every endpoint's request schema, auth middleware, permission predicate, side effect and persistence behavior captured.
+- [ ] Route-to-test mapping completed.
+- [ ] Route-to-NocoBase service/API destination mapping completed.
