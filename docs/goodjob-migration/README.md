@@ -58,7 +58,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Established the initial data-model baseline: 132 static SQL tables plus 130 distinct runtime table declarations in `mysql-store.ts`, 182 distinct names in their union; additional repository-owned schema DDL remains to be audited.
 - [x] Created source feature inventory, migration matrix, API surface audit, domain model inventory, target collection model, target architecture, test inventory and security/license constraints.
 - [x] Read root Apache-2.0 license, NOTICE, third-party notices and Communication service GPL-3.0-only notices.
-- [x] Complete the first detailed route-level audit for the Integration Center HTTP router; 28 other route modules and test mapping remain.
+- [x] Complete detailed HTTP-boundary and service-level audits for the Integration Center and Local Runner; repository atomicity, worker enforcement and 28 other route modules remain.
 - [ ] Trace all persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
 - [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
 - [ ] Complete lockfile-level third-party license/provenance review.
@@ -81,6 +81,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [CRM core behavior audit](./CRM_CORE_AUDIT.md)
 - [Integration center and worker audit](./INTEGRATION_AUDIT.md)
 - [Integration HTTP route-level audit](./INTEGRATION_HTTP_ROUTE_AUDIT.md)
+- [Integration Control Plane and Local Runner service audit](./INTEGRATION_SERVICE_AUDIT.md)
 - [WhatsApp/Communication boundary audit](./COMMUNICATION_AUDIT.md)
 - [Test coverage inventory](./TEST_COVERAGE_AUDIT.md)
 - [Security and license constraints](./SECURITY_AND_LICENSE.md)
