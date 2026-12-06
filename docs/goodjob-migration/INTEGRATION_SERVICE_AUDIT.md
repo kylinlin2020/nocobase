@@ -37,7 +37,7 @@
 - Before creating a call, the service checks the actor's tool grant, applies the reviewed field allowlist, performs data-egress classification, denies secret fields or disallowed classifications, validates the filtered input against the connector JSON schema, and computes a canonical input hash.
 - Calls are idempotent by request ID, actor, tool snapshot and input hash. Reusing a request ID with different parameters is rejected as a conflict.
 - Input payloads are encrypted into short-lived artifacts with tenant/owner/connection/artifact associated data; the durable call record stores hashes, summaries, field names and evidence metadata rather than plaintext tool input.
-- If risk is R4+ or policy is always, the service creates a pending approval with frozen encrypted input, hash, one-time nonce hash and a 10-minute expiry; approvers are notified. The approval action is distinct from tool review and execution permission.
+- If risk is R4+ or policy is always, the service creates a pending approval with frozen encrypted input, input hash, a uniquely stored nonce-hash field and a 10-minute expiry. The repository enforces single-use through a locked pending-state transition; the nonce hash is not passed as an approver bearer token in the inspected HTTP contract; approvers are notified. The approval action is distinct from tool review and execution permission.
 - A pending/unknown external outcome is surfaced for reconciliation; maintenance notifies the owner/managers and explicitly warns not to repeat the operation blindly.
 
 **NocoBase mapping:** implement separate Connector, Connection, ToolSnapshot/ToolPolicy, ToolGrant, ToolCall, ExecutionApproval, WebhookEvent and encrypted Artifact lifecycles. Use app-owned services for state transitions and external side effects. NocoBase collection permissions alone do not replace the per-call tool grant, field egress, schema validation, idempotency and frozen-approval checks.
@@ -108,7 +108,7 @@
 - [x] Audited Integration Control Plane connector registration, connection scopes, OAuth transaction flow, credential encryption, tool review, egress policy, idempotency and approval creation.
 - [x] Audited Local Runner pairing code, runner token, workspace scope, task creation, lease and completion service paths.
 - [x] Inspect Local Runner repository SQL for pairing consumption, claim locking, stale recovery and lease updates; expired-lease predicates and revoke atomicity are identified as gaps.
-- [ ] Inspect Integration Control Plane repository SQL for OAuth one-time consumption, webhook dedupe, approval single-use and quota atomicity.
+- [x] Inspect Integration Control Plane repository SQL for OAuth one-time transitions, webhook dedupe, approval state transitions and quota atomicity (see `INTEGRATION_REPOSITORY_AUDIT.md`).
 - [ ] Trace integration and Runner queue workers, provider drivers and actual local execution-mode enforcement.
 - [ ] Map service invariants to source tests and NocoBase acceptance tests.
 
