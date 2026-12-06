@@ -192,3 +192,17 @@ Source revision: `huangguojia/GoodJob@23b744551c52625e1dbc9e71b782f94de8c199eb`.
 - Manual order API: `POST /api/orders`, `PATCH /api/orders/:id`, `POST /api/orders/:id/status`; status changes have transition/document/override/second-confirm checks. Edit supports optional `expectedUpdatedAt`; status supports optional `expectedStatus`.
 - Migration requirements: transactionally convert lead/customer/deal; require unique conversion identity; keep customer/deal/order state machines distinct; lock and version customer ownership; use durable won-deal outbox + unique `(deal_id, split_seq)` order creation; reconcile unknown worker outcomes; restrict deletion when commercial references exist. See [CRM conversion and order lifecycle audit pass 11](./CRM_CONVERSION_ORDER_LIFECYCLE_AUDIT_PASS11.md).
 
+
+
+## Customer contacts, channels and activities — detailed audit pass 12
+
+Source revision: `huangguojia/GoodJob@23b744551c52625e1dbc9e71b782f94de8c199eb`.
+
+- CRM `Customer` stores one primary contact name and scalar `email`, `phone`, `whatsapp`, `wechat`, `documentContact` and `contactRemark` fields. The inspected static SQL and runtime DDL do not define a normalized CRM customer-contacts table.
+- Communication/WhatsApp has its own provider contacts. CRM Agent code matches by normalized phone within a selected account and creates provider contacts with `createCrmContact: false`; this is not a CRM multi-contact feature or a durable CRM binding.
+- Customer development-email recipient resolution prefers a syntactically valid `customer.email`, then extracts an email from `documentContact`/`contact`. Preserve this fallback during migration and require explicit recipient selection when multiple contacts exist.
+- Customer activity routes create/edit/delete `customer_activities`; interactive create/edit/delete call `store.persist()` fire-and-forget. Activity edit retains creator/time and records last editor/time, but no full immutable revision history was observed. Activities are used in customer detail, reports and outreach stop checks.
+- Customer bulk delete removes activities/suggestions/deals/events and fuzzy-matches personal todos by company name. This can delete unrelated todos and does not show complete preflight for orders, shipments, trade documents, communication bindings or audit evidence.
+- Target requirements: `crm_contacts`, `crm_contact_channels`, provider binding table, append-only activity revisions/provider event idempotency, awaited transactions, explicit recipient selection, and archive-first dependency-aware customer deletion. External email remains human-approved.
+- See [Customer contacts, channels and activity audit pass 12](./CUSTOMER_CONTACTS_CHANNELS_ACTIVITY_AUDIT_PASS12.md) for source mapping and acceptance tests.
+
