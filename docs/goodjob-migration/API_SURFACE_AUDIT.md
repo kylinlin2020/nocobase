@@ -222,3 +222,22 @@ Source revision: `huangguojia/GoodJob@23b744551c52625e1dbc9e71b782f94de8c199eb`.
 - Target must use NocoBase auth as integration point plus app-owned dynamic scope policy. Every list/detail/count/export/aggregate/background/file access must apply server-side tenant and resource scope. UI filters alone are insufficient.
 - See [IAM, organization, permissions and data scope audit pass 13](./IAM_ORGANIZATION_PERMISSION_SCOPE_AUDIT_PASS13.md) for table inventory, source behavior, migration sequence and acceptance tests.
 
+
+
+## File center, storage, sharing and knowledge assets — audit pass 14
+
+Source revision: `huangguojia/GoodJob@23b744551c52625e1dbc9e71b782f94de8c199eb`.
+
+- File storage is a dedicated MySQL repository plus local filesystem driver; it is not part of `persistAll`. File rows carry tenant, checksum, size/MIME/name, owner/team/quota owner, visibility, version group, derivative state, legal hold, retention and recycle metadata.
+- Upload: direct raw binary plus resumable chunk sessions. Direct file max 100 MiB; chunk size 5 MiB; session TTL 24 hours; max 20 open sessions per user. Routes: `POST /api/files`, `POST/GET /api/files/uploads`, `PUT /api/files/uploads/:id/chunks/:index`, `POST /api/files/uploads/:id/complete`, `DELETE /api/files/uploads/:id`.
+- Upload context explicitly supports order and supplier. Business owner/team inherit from order/supplier, while uploader remains quota owner/creator. File reference schema supports order/customer/lead/kb/mail/supplier.
+- Visibility: `private`, `team`, `inherit`; centralized `evaluateFileAccess` checks owner/creator, team or referenced business-object visibility. Per-file ACL is applied beyond generic `training.read`/`document.manage` middleware.
+- References prevent purge; business entity deletion removes reference rows but leaves bytes for owner/admin cleanup. Version groups preserve old versions; upload does not silently retarget existing references.
+- Derivative pipeline creates Office PDF previews, HEIC JPEG and image/PDF thumbnails; durable DB state, restart recovery, 60-second conversion timeout, raw download remains available if preview fails.
+- Recycle/restore/purge, legal hold, retention-until, owner transfer, file ledger/dashboard, access audit and integrity verification are supported. Purge requires recycled state, no legal hold and zero references.
+- Share links use 32-byte random tokens, optional scrypt password, expiry up to 90 days, max views, atomic view counter, revoke and watermark. Public share routes re-check link/file/password state on access.
+- ZIP up to 50 files and PDF merge 2–20 PDFs check each file ACL. Storage verification checks existence/size and SHA-256 for files up to 20 MiB.
+- Knowledge assets include external URL-based resources; structured Agent knowledge and memory are separate data families, not all binary files.
+- Target must tenant-partition storage, integrate Pass 13 dynamic data scopes, preserve typed references/version pinning, add quotas/scanning/durable deletion jobs, keep external share links bearer-token protected and preserve manual approval for outbound messages.
+- See [File center, storage, sharing and knowledge assets audit pass 14](./FILE_CENTER_STORAGE_KNOWLEDGE_ASSETS_AUDIT_PASS14.md) for detailed route and schema inventory, target collections, migration steps and acceptance tests.
+
