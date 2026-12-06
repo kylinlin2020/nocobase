@@ -59,7 +59,8 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Created source feature inventory, migration matrix, API surface audit, domain model inventory, target collection model, target architecture, test inventory and security/license constraints.
 - [x] Read root Apache-2.0 license, NOTICE, third-party notices and Communication service GPL-3.0-only notices.
 - [x] Complete detailed HTTP/service/repository audits for Integration Center and Local Runner: OAuth/webhook/approval/quota transactions, schema indexes, Runner leases and writeback worker assumptions. Approval partial-commit and writeback scaling risks are documented; 28 other route modules and full MySQL integration tests remain.
-- [ ] Trace all persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
+- [x] Complete first-pass CRM route/service audit for customer creation/scope, lead assignment, deal stage lifecycle, won-order derivation and order transitions.
+- [ ] Trace all remaining persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
 - [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
 - [ ] Complete lockfile-level third-party license/provenance review.
 - [ ] Generate the NocoBase 3 application and app-local plugin skeleton using the repository's official generators; this requires a runnable checkout with package installation.
@@ -79,6 +80,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [Target collection model](./TARGET_COLLECTION_MODEL.md)
 - [Data migration plan](./DATA_MIGRATION_PLAN.md)
 - [CRM core behavior audit](./CRM_CORE_AUDIT.md)
+- [CRM repository, service and route audit](./CRM_REPOSITORY_SERVICE_AUDIT.md)
 - [Integration center and worker audit](./INTEGRATION_AUDIT.md)
 - [Integration HTTP route-level audit](./INTEGRATION_HTTP_ROUTE_AUDIT.md)
 - [Integration Control Plane and Local Runner service audit](./INTEGRATION_SERVICE_AUDIT.md)
