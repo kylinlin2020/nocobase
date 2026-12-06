@@ -200,3 +200,8 @@ The runner token is accepted from either `Bearer` or `Runner` authorization sche
 - [x] Identified pairing-code, runner-token, lease-token and workspace-write security boundaries.
 - [ ] Trace Local Runner service persistence, hashing, expiry, fencing and workspace enforcement.
 - [ ] Map each runner route to source tests and worker execution behavior.
+
+
+## Service-level cross-check
+
+The HTTP inventory labels private connector submission as a review workflow because it creates a review record. The service audit confirms the actual outcome: at the audited source ref, private connector registration immediately records an approved decision for the same submitting user as part of the local/personal deployment policy. The connector therefore becomes active without waiting for platform review. This does not bypass the separate per-tool review and execution approval controls. See [Integration Control Plane and Local Runner service audit](./INTEGRATION_SERVICE_AUDIT.md) for the full lifecycle.
