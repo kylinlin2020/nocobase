@@ -112,7 +112,8 @@ Reuse NocoBase Agents/Knowledge only after comparing the existing behavior and s
 - [x] 15 route modules enumerated and endpoint declaration counts recorded.
 - [x] High-value CRM, sales, prospecting, trade, IAM, mail, file, agent and learning route groups summarized.
 - [x] Remaining 14 registered route modules extracted.
-- [ ] For all route declarations, capture validation schemas, auth middleware, authorization predicate, side effects and persistence behavior.
+- [x] Complete route-level authorization/validation/side-effect audit for Integration Center HTTP router (see `INTEGRATION_HTTP_ROUTE_AUDIT.md`).
+- [ ] For the other 28 route modules, capture validation schemas, auth middleware, authorization predicate, side effects and persistence behavior.
 - [ ] Link each endpoint to its existing test file/case.
 - [ ] Define destination NocoBase API path and service method for each behavior.
 - [ ] Identify API contracts that should be retired or maintained as a migration compatibility adapter.
@@ -153,6 +154,13 @@ The complete route registration list in `backend/src/server.ts` contains 29 modu
 - [x] All 29 registered route modules in `backend/src/server.ts` enumerated.
 - [x] Literal route declarations extracted from all 29 modules (701 declarations).
 - [ ] Dynamic template route variants and any router-level middleware aliases resolved.
-- [ ] Every endpoint's request schema, auth middleware, permission predicate, side effect and persistence behavior captured.
+- [ ] Every endpoint outside the Integration Center router's detailed audit has its request schema, auth middleware, permission predicate, side effect and persistence behavior captured.
 - [ ] Route-to-test mapping completed.
 - [ ] Route-to-NocoBase service/API destination mapping completed.
+
+
+## Detailed module audits
+
+- [x] `backend/src/integrations/integration-http-routes.ts`: middleware ordering, public OAuth/webhook ingress, auth and IAM permission mapping, scope propagation, Zod request schemas, Microsoft/Google mail and calendar operations, side-effect and NocoBase migration requirements. See [Integration HTTP route audit](./INTEGRATION_HTTP_ROUTE_AUDIT.md).
+- [ ] `backend/src/integrations/local-runner-http-routes.ts`: independent Runner authentication, pairing, browser sessions, revocation and route-to-test mapping.
+- [ ] Remaining route modules: repeat this level of endpoint-by-endpoint analysis, prioritizing customers, leads, deals, orders, trade documents, mail/outreach, IAM and prospecting.
