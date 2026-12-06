@@ -167,4 +167,5 @@ The complete route registration list in `backend/src/server.ts` contains 29 modu
 - [ ] `backend/src/integrations/local-runner-http-routes.ts`: independent Runner authentication, pairing, browser sessions, revocation and route-to-test mapping.
 - [x] CRM core first pass: `customers.ts`, `leads.ts`, `lead-assignment.ts`, `deals.ts`, `orders.ts`, `order-service.ts` (see [CRM Repository/Service audit](./CRM_REPOSITORY_SERVICE_AUDIT.md)).
 - [x] CRM workflow second pass: ownership, customer intelligence, activity history, lead conversion/trash and deal closure/recommendations (see [CRM Workflow audit pass 2](./CRM_WORKFLOW_AUDIT_PASS2.md)).
-- [ ] Remaining route modules: repeat this level of endpoint-by-endpoint analysis, prioritizing customers, leads, deals, orders, trade documents, mail/outreach, IAM and prospecting.
+- [x] CRM workflow third pass: customer bulk-delete cascade, supplier repository and file-reference cleanup, lifecycle patch semantics, prospect-to-lead approval/idempotency and route-level follow-up side effects (see [CRM Workflow audit pass 3](./CRM_WORKFLOW_AUDIT_PASS3.md)).
+- [ ] Remaining route modules: repeat this level of endpoint-by-endpoint analysis, prioritizing leads, orders, trade documents, mail/outreach, IAM and prospecting; customer destructive operations and prospect-to-lead core conversion now have focused audits.
