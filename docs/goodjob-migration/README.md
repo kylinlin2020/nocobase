@@ -62,6 +62,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Complete first-pass CRM route/service audit for customer creation/scope, lead assignment, deal stage lifecycle, won-order derivation and order transitions.
 - [x] Complete second-pass CRM workflow audit for ownership transactions, customer intelligence review, activity history, lead conversion/retention and deal closure/recommendations.
 - [x] Complete third-pass CRM audit for customer deletion cascades, supplier repository/file cleanup, customer lifecycle patch semantics and approved/idempotent prospect-to-lead conversion.
+- [x] Complete trade workflow audit for order lifecycle, shipment-derived fulfillment, trade-document revision/approval/send/export, quote-history pricing snapshots and customs export.
 - [ ] Trace all remaining persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
 - [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
 - [ ] Complete lockfile-level third-party license/provenance review.
@@ -85,6 +86,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [CRM repository, service and route audit](./CRM_REPOSITORY_SERVICE_AUDIT.md)
 - [CRM workflow audit pass 2](./CRM_WORKFLOW_AUDIT_PASS2.md)
 - [CRM workflow audit pass 3](./CRM_WORKFLOW_AUDIT_PASS3.md)
+- [Trade workflow audit pass 4](./TRADE_WORKFLOW_AUDIT_PASS4.md)
 - [Integration center and worker audit](./INTEGRATION_AUDIT.md)
 - [Integration HTTP route-level audit](./INTEGRATION_HTTP_ROUTE_AUDIT.md)
 - [Integration Control Plane and Local Runner service audit](./INTEGRATION_SERVICE_AUDIT.md)
