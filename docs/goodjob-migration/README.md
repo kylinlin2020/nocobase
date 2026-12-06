@@ -6,7 +6,8 @@
 - Host branch at start: `v3`
 - Migration branch: `feat/v3-goodjob-crm-migration`
 - Source project: https://github.com/huangguojia/GoodJob
-- Source ref audited initially: `master`
+- Source ref audited initially: `master` at `23b744551c52625e1dbc9e71b782f94de8c199eb` (2026-11-24 15:54:48 UTC).
+- NocoBase base ref: `v3` at `a5b0f1d797ab9b5559816f2dfc8a661d188a48d2` when the migration branch was created.
 - Goal: migrate all implemented GoodJob business capabilities into a maintainable NocoBase 3 application, preserving behavior, data meaning, security boundaries, and operational requirements.
 
 This repository is a NocoBase 3 source checkout/fork, not an empty generated application. The migration will follow its repository-local contribution rules and NocoBase 3 plugin/application architecture. It will not replace the NocoBase framework or copy GoodJob's standalone Express/Vite application wholesale into the framework.
