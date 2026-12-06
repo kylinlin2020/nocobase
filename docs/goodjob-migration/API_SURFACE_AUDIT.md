@@ -21,7 +21,7 @@ Source revision: `huangguojia/GoodJob@master`. Route declarations were extracted
 | `agent.ts` | 66 | Agent plans/runs, skills, memory, knowledge, triggers, missions and governance |
 | `reports.ts` | 6 | Dashboard, leaderboard, executive reports |
 | `workspace.ts` | 61 | Daily reports, internal messages, todos, plans, problems, memos, reminders |
-| **Sampled total** | **495** | **15 of 30 registered route modules** |
+| **Sampled total** | **495** | **15 of 29 registered route modules** |
 
 ## Critical endpoint groups traced
 
@@ -111,7 +111,7 @@ Reuse NocoBase Agents/Knowledge only after comparing the existing behavior and s
 
 - [x] 15 route modules enumerated and endpoint declaration counts recorded.
 - [x] High-value CRM, sales, prospecting, trade, IAM, mail, file, agent and learning route groups summarized.
-- [ ] Remaining 15 registered route modules extracted.
+- [ ] Remaining 14 registered route modules extracted.
 - [ ] For all route declarations, capture validation schemas, auth middleware, authorization predicate, side effects and persistence behavior.
 - [ ] Link each endpoint to its existing test file/case.
 - [ ] Define destination NocoBase API path and service method for each behavior.
