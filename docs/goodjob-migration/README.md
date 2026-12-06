@@ -58,7 +58,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Established the initial data-model baseline: 132 static SQL tables plus 130 distinct runtime table declarations in `mysql-store.ts`, 182 distinct names in their union; additional repository-owned schema DDL remains to be audited.
 - [x] Created source feature inventory, migration matrix, API surface audit, domain model inventory, target collection model, target architecture, test inventory and security/license constraints.
 - [x] Read root Apache-2.0 license, NOTICE, third-party notices and Communication service GPL-3.0-only notices.
-- [x] Complete detailed HTTP-boundary and service-level audits for the Integration Center and Local Runner; repository atomicity, worker enforcement and 28 other route modules remain.
+- [x] Complete detailed HTTP-boundary and service audits for the Integration Center and Local Runner; inspect Runner pairing/claim SQL and identify expired-lease/revoke atomicity gaps. Integration repository transactions, worker enforcement and 28 other route modules remain.
 - [ ] Trace all persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
 - [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
 - [ ] Complete lockfile-level third-party license/provenance review.
