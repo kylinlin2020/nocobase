@@ -4,28 +4,33 @@ Status: **Proposed architecture; source-to-target mapping in progress.** This do
 
 ## 1. Repository strategy
 
-The host repository is a NocoBase 3 framework source checkout. Keep the GoodJob product as a distinct application inside the repository's product-app area rather than changing framework internals or turning the CRM into a general-purpose NocoBase product plugin.
+The host repository is a NocoBase 3 framework source checkout. Keep GoodJob as a distinct application under the repository's product-app area (`packages/apps/goodjob`) rather than changing framework internals or turning the CRM into a general-purpose NocoBase product plugin. Application features should be implemented in the app by default; cohesive modules with independent lifecycle and clear contracts should become app-local plugins.
 
-Proposed layout after the local generator is run:
+Proposed layout after the local NocoBase 3 app generator is run:
 
 ```text
 packages/apps/goodjob/
   package.json
-  app/
+  config.example.yml
   client/
+    runtime.ts
+    plugins.ts
   server/
+    runtime.ts
+    plugins.ts
+    config/
   database/
-  plugins/
-    goodjob-core/
-    goodjob-sales/
-    goodjob-prospecting/
-    goodjob-trade/
-    goodjob-learning/
-    goodjob-integrations/
+  packages/
+    app-plugin-goodjob-core/
+    app-plugin-goodjob-sales/
+    app-plugin-goodjob-prospecting/
+    app-plugin-goodjob-trade/
+    app-plugin-goodjob-learning/
+    app-plugin-goodjob-integrations/
   docs/
 ```
 
-This is a logical target layout, not a checked-in scaffold. The exact generated paths, manifest shape, plugin registration and package dependencies must come from the repository's NocoBase 3 app/plugin generators. Do not hand-write a substitute scaffold.
+The app root itself owns `client/runtime.ts` and `server/runtime.ts`; app-local plugins belong under that app's `packages/` directory. This is a logical target layout, not a checked-in scaffold. The exact generated paths, manifest shape, plugin registration and package dependencies must come from the repository's NocoBase 3 app/plugin generators. The intended generator flow is to create the app from the local `packages/templates/app-template-default` template, then use the App-local `create-plugin` generator for each cohesive domain plugin. Do not hand-write a substitute scaffold.
 
 ## 2. Domain boundaries
 
