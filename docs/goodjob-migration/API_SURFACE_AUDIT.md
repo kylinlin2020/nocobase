@@ -241,3 +241,21 @@ Source revision: `huangguojia/GoodJob@23b744551c52625e1dbc9e71b782f94de8c199eb`.
 - Target must tenant-partition storage, integrate Pass 13 dynamic data scopes, preserve typed references/version pinning, add quotas/scanning/durable deletion jobs, keep external share links bearer-token protected and preserve manual approval for outbound messages.
 - See [File center, storage, sharing and knowledge assets audit pass 14](./FILE_CENTER_STORAGE_KNOWLEDGE_ASSETS_AUDIT_PASS14.md) for detailed route and schema inventory, target collections, migration steps and acceptance tests.
 
+
+
+## Knowledge, Agent memory, Resource Hub and training — detailed audit pass 15
+
+Source revision: `huangguojia/GoodJob@23b744551c52625e1dbc9e71b782f94de8c199eb`.
+
+- Knowledge assets: `/api/knowledge/assets` CRUD/list, publish/archive/batch, access/reveal, governance and team vocabulary. Non-managers create in review; manager publishing archives same-team same-title/category prior published versions. Duplicate source URL is rejected; title duplicate is a warning. Order-linked asset deletion needs explicit dependency preflight.
+- Agent knowledge: `/api/agent/knowledge/*` supports overview/list/search/draft/edit/submit/publish/archive. Retrieval checks same team and at least one document permission code; unpublished content is owner/manager-only and excluded from normal Agent context. Editing published content returns it to review. System-file documents are not tenant-editable.
+- Agent memory: `/api/agent/memories` supports personal/team/customer/company scopes and proposed/active/archived lifecycle. Customer memory rechecks customer visibility; team/company memory requires `agent.manage`; retrieval uses active unexpired records and customer relevance boosts. Delete is destructive in source; target should retain audited archive semantics.
+- KB training: extraction -> run -> candidate -> human review -> publish -> revoke. Pending/rejected/no-provenance candidates cannot publish. Publish calls the separate Communication/WhatsApp runtime and stores its external entry ID; revoke archives there and returns CRM candidate to approved. Knowledge bases are owner-private or team-visible and enabled per user.
+- Resource Hub: `/api/agent/resources`, catalog, recommend, reveal, feedback and stats. Catalog hides real URLs; reveal re-computes current actor-visible source set and is the only URL/content disclosure path. File, skill, Agent knowledge and product sources preserve their own access policy.
+- Skill resources require `agent.manage` for management; published skills are team-visible and access reveals download URL. Target must scan/checksum/license-review executable skill packages.
+- Sales training/distillation publishes team playbooks and activates them separately. Preserve sample -> run -> distillation -> Agent knowledge -> activation lineage.
+- Exams: question bank and exam management are manager-only; publish freezes question/rule snapshot and same-team assignee list. Attempts are user-owned, server-graded against the published snapshot, and may auto-submit on expiry/close.
+- Target needs separate collections/services for knowledge assets, vocabulary, Agent knowledge/revisions, memory/events, training runs/candidates, knowledge bases/memberships, resource events, skills, sales training/distillation/activation, exam snapshots/assignments/attempts. Reuse Pass 13 IAM and Pass 14 file ACL at retrieval/reveal time.
+- Customer-facing KB publication must be explicit approval + frozen content hash + outbox/idempotency/reconciliation. Keep the GPL-3.0-only Communication service outside the Apache-2.0 core.
+- See [Knowledge, Agent memory, Resource Hub and training lifecycle audit pass 15](./KNOWLEDGE_AGENT_MEMORY_RESOURCE_TRAINING_AUDIT_PASS15.md) for route mapping, target schema, migration sequence and acceptance tests.
+
