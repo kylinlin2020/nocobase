@@ -206,3 +206,19 @@ Source revision: `huangguojia/GoodJob@23b744551c52625e1dbc9e71b782f94de8c199eb`.
 - Target requirements: `crm_contacts`, `crm_contact_channels`, provider binding table, append-only activity revisions/provider event idempotency, awaited transactions, explicit recipient selection, and archive-first dependency-aware customer deletion. External email remains human-approved.
 - See [Customer contacts, channels and activity audit pass 12](./CUSTOMER_CONTACTS_CHANNELS_ACTIVITY_AUDIT_PASS12.md) for source mapping and acceptance tests.
 
+
+
+## IAM, organization, permissions and data scope — audit pass 13
+
+Source revision: `huangguojia/GoodJob@23b744551c52625e1dbc9e71b782f94de8c199eb`.
+
+- IAM foundation: tenant/company, tenant memberships, organization units, primary/secondary organization memberships, permission catalog, tenant roles, role permission bindings, multi-role member assignments, temporary member grants, authorization revisions and authorization audit.
+- Scope modes: `self`, `org_unit`, `org_subtree`, `tenant`, `public_pool`; `assigned_set` is present in schema validation but runtime semantics are not fully established. Scope inheritance is explicit (`scopeCovers`), not a numeric ranking.
+- Effective capability snapshot unions active role bindings and active unexpired direct grants. It is tenant/membership revisioned. Inactive membership or unavailable tenant yields no tenant permissions.
+- Legacy roles sales/manager/admin have compatibility mappings and protected baseline role templates. Platform super-admin is separate and must not be inferred as tenant admin.
+- IAM management mutations are transactional and update tenant/member auth versions plus immutable audit. Temporary grants are limited to 90 days. Delegation checks prevent granting scopes beyond the actor's own permissions.
+- Platform operators, platform roles, support requests and time-limited support sessions are separate from tenant IAM.
+- IAM route family includes `/api/iam/capabilities`, `/api/v1/*` membership/organization/role/permission/audit and approval endpoints, and `/api/platform/v1/*` platform/support endpoints. Legacy `/api/accounts/*` routes remain in parallel during compatibility.
+- Target must use NocoBase auth as integration point plus app-owned dynamic scope policy. Every list/detail/count/export/aggregate/background/file access must apply server-side tenant and resource scope. UI filters alone are insufficient.
+- See [IAM, organization, permissions and data scope audit pass 13](./IAM_ORGANIZATION_PERMISSION_SCOPE_AUDIT_PASS13.md) for table inventory, source behavior, migration sequence and acceptance tests.
+
