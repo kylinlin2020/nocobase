@@ -10,7 +10,7 @@ Primary source files:
 - `backend/src/outreach-journey.ts` — blob `bc5f978a25ed71d8fc367a49066f0d70a141d82a`, 1,352 lines.
 - `backend/src/outreach-email-sequencer.ts` — pinned source module.
 - `backend/src/prospect-outreach-batch.ts` and `backend/src/prospect-outreach-plan.ts` — batch/plan runners.
-- `backend/src/email-delivery-security-test.ts` — blob `<source test inspected>`.
+- `backend/src/email-delivery-security-test.ts` — blob `07dd79b46b41f2d91d772d494ae0560534124d09`.
 - `agent-skills/development-email/SKILL.md` — blob `9b7b4df2c1876aaf3b99a4dc072664968d46d413`.
 
 This document records source behavior and a NocoBase 3 migration design. It is not a code port, and no source or target tests were executed during this pass.
