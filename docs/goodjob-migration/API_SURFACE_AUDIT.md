@@ -1,0 +1,118 @@
+# GoodJob Backend API Surface — Route Audit Pass 1
+
+Source revision: `huangguojia/GoodJob@master`. Route declarations were extracted from the 15 route modules listed below. The 495 count is the number of literal `app.<method>()` declarations found in these files; dynamic template-string route paths are recorded as declarations but their expanded variants require follow-up tracing. This is not the total API count for the repository.
+
+## Route module coverage
+
+| Source route module | Literal route declarations | Main capability |
+| --- | ---: | --- |
+| `customers.ts` | 25 | Customer, supplier, intake, activities, intelligence, import/export |
+| `deals.ts` | 16 | Deal lifecycle, stage changes, events, recommendations, customs handoff |
+| `prospecting.ts` | 45 | Campaigns, strategies, runs, schedules, candidate conversion, market analysis |
+| `trade-documents.ts` | 39 | Document import/OCR, templates, quote history, approval, send/export |
+| `orders.ts` | 14 | Order lifecycle, files, notes, status, backfill |
+| `iam.ts` | 59 | Accounts, members, roles, permissions, tenants, MFA/support, approvals |
+| `lead-finder.ts` | 14 | Search, provider catalog, provider config, Excel imports and tasks |
+| `mail.ts` | 38 | Mailboxes, inbound sync, message center, tracking, development email |
+| `outreach.ts` | 26 | Outreach plans, batch approval, journey, auto-flow |
+| `commission.ts` | 18 | Commission products/rules, sales records, calculation, review/lock/export |
+| `files.ts` | 34 | Chunked upload, derivation, metadata, recycle, versions, sharing, audit |
+| `knowledge-exams.ts` | 34 | Knowledge assets, vocabulary, exam bank, assignments and attempts |
+| `agent.ts` | 66 | Agent plans/runs, skills, memory, knowledge, triggers, missions and governance |
+| `reports.ts` | 6 | Dashboard, leaderboard, executive reports |
+| `workspace.ts` | 61 | Daily reports, internal messages, todos, plans, problems, memos, reminders |
+| **Sampled total** | **495** | **15 of 30 registered route modules** |
+
+## Critical endpoint groups traced
+
+### Customer intake and CRM
+
+- `GET/POST /api/customers`, `PATCH /api/customers/:id`
+- `POST /api/customers/intake/files`, `POST /api/customers/intake/analyze`, `GET /api/customers/intake/analyze/:taskId`, `GET /api/customers/intake/health`
+- `POST /api/customers/:id/claim`, `POST /api/customers/:id/release`
+- `POST /api/customers/:id/activities`, `PATCH/DELETE /api/customers/:id/activities/:activityId`
+- `GET /api/customers/:id/intelligence`, `POST /api/customer-intelligence/:id/accept|reject`
+- `POST /api/import-export/customers/import|export`
+
+Important invariant observed in `customers.ts`: AI/CLI customer intake is extraction and form prefill only. It does not auto-save a customer; the user reviews and confirms the record. The migration must preserve that human confirmation gate.
+
+### Deals and order handoff
+
+- `GET/POST /api/deals`, `PATCH /api/deals/:id`
+- `PATCH /api/deals/:id/stage`, `POST /api/deals/:id/events`
+- `POST /api/deals/:id/lost`, `POST /api/deals/:id/archive|restore`
+- `POST /api/deals/:id/duplicate`, `GET /api/deals/:id/win-probability`
+- `POST /api/deal-recommendations/:id/dismiss|link-deal`
+- `POST /api/deals/:dealId/generate-customs`
+
+Important invariant observed in `deals.ts`: deals support multiple product line items; amount is calculated from line items when present. Stage events and customer write-scope checks must remain server-enforced. Won-deal order creation must be idempotent.
+
+### Prospecting control plane
+
+- Agent jobs: list/detail/retry/cancel.
+- Prospect conversion: `POST /api/prospects/:id/convert-to-lead|convert-to-customer`.
+- Campaigns: list/create/detail/update/version/activate and actions.
+- Strategies: detail/update/preview/approve/disable; runs and schedules.
+- Prospect runs: list/detail, pending-candidate review/import and live event stream.
+- Super search: preview/create/list/detail/actions and pending-candidate import.
+- Market analysis runs, trade observations and market opportunities.
+
+Important invariant observed in `prospecting.ts`: run/campaign/strategy/schedule state transitions are explicit operations, not generic CRUD. The destination needs versioning, transition guards, idempotency, execution leases/checkpoints and live event behavior.
+
+### Trade documents
+
+- Import analysis: `POST /api/trade-document-imports/analyze|analyze-ocr`, import detail/source/confirm/delete.
+- Recognition templates: list/create/archive/restore.
+- Document defaults and assets: letterheads, stamps, signatures and uploads.
+- Documents: list/create/update/revision/convert, Excel options, preview/export.
+- Approval lifecycle: submit, approve, reject.
+- External send: `POST /api/trade-documents/:id/send`.
+
+Important invariant: document generation, approval and external send are distinct operations. Preserve revisions, approval evidence and explicit send authorization.
+
+### IAM and approvals
+
+- Member/organization unit/role/permission management and temporary grants.
+- Access-control overview, permission evaluation preview and access audit.
+- Platform tenants/operators, bootstrap admin, support requests/sessions, platform audit and health.
+- Approval workflow definitions, validation/publish, instances, tasks, decisions, delegation and comments.
+
+The target must integrate with NocoBase authorization rather than create a competing login/role system. Any GoodJob-specific tenant/platform governance not covered by NocoBase must be explicitly retained as a domain extension.
+
+### Mail and outreach
+
+- Sender mailboxes, test connection, signatures and account sync.
+- Mail-center accounts/folders/messages, read state, sending, personalization and assistant drafting.
+- Inbound mail test/sync, domain authentication, development-email draft/send, open/click tracking.
+- Outreach plan preview/control, batch approval, batch item decisions and journey send.
+- Auto-flow state and run lifecycle.
+
+All outbound send operations must remain disabled or approval-gated until the operator explicitly configures them. Tracking endpoints need token scoping and privacy review.
+
+### File governance
+
+- Chunked uploads and completion, file derivation, metadata/preview/raw access.
+- Recycle/restore, versions/promote, audit ledger, hold and ownership transfer.
+- Share links, unlock and scoped shared content, batch, ZIP and PDF merge.
+- Storage settings/dashboard/verification.
+
+Reuse NocoBase file primitives where possible, but do not discard GoodJob-specific retention, file audit, legal hold, versioning or share-token requirements without parity decisions.
+
+### Agent and learning
+
+- Agent plans, streaming plan output, runs and conversations.
+- Skills, skill resources, memories, knowledge documents/search, triggers and governance.
+- Mission pause/cancel/resume/steer/checkpoint restore.
+- Knowledge asset lifecycle, vocabulary merge, question import/export, exam publish/close, attempt answer/submit and result reporting.
+
+Reuse NocoBase Agents/Knowledge only after comparing the existing behavior and security model. Agent execution must preserve job authorization, cancellation, recovery and human review boundaries.
+
+## Route audit checklist
+
+- [x] 15 route modules enumerated and endpoint declaration counts recorded.
+- [x] High-value CRM, sales, prospecting, trade, IAM, mail, file, agent and learning route groups summarized.
+- [ ] Remaining 15 registered route modules extracted.
+- [ ] For all route declarations, capture validation schemas, auth middleware, authorization predicate, side effects and persistence behavior.
+- [ ] Link each endpoint to its existing test file/case.
+- [ ] Define destination NocoBase API path and service method for each behavior.
+- [ ] Identify API contracts that should be retired or maintained as a migration compatibility adapter.
