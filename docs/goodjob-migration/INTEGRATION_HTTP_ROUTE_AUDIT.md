@@ -136,6 +136,67 @@ The inventory above covers the route declarations visible in the audited file. R
 - [x] Audited the HTTP route file, middleware order, permission classification and route-level Zod schemas.
 - [x] Enumerated the primary Integration Center, Microsoft and Google endpoints.
 - [ ] Trace each service method to repository predicates, worker job and provider side effects.
-- [ ] Trace the separate Local Runner routers.
+- [x] Audited the separate Local Runner HTTP routers; service persistence, lease fencing and workspace enforcement remain to be traced.
 - [ ] Map endpoint cases to source tests.
 - [ ] Implement the NocoBase app-local plugin and execute its authorization/security tests.
+
+
+## Local Runner HTTP boundary
+
+Source: `backend/src/integrations/local-runner-http-routes.ts`, same audited GoodJob commit.
+
+### Agent-facing routes (mounted before the general `requireAuth`)
+
+| Method and path | Route-level control | Behavior |
+| --- | --- | --- |
+| POST `/runner-agent/pair` | 20/min rate limit; pairing code 8–32 chars; strict identity metadata | Pairs a runner using a one-time pairing code |
+| POST `/runner-agent/claim` | Runner bearer/token authentication; empty strict body | Claims the next task |
+| POST `/runner-agent/heartbeat` | Runner token; bounded identity, error, task and lease fields | Renews liveness and reports current task/lease |
+| POST `/runner-agent/tasks/:id/events` | Runner token; event enum, message max 8,000, lease token 20–200 | Appends one task event |
+| POST `/runner-agent/tasks/:id/events/batch` | Runner token; 1–50 events and lease token | Appends a batch of task events |
+| POST `/runner-agent/tasks/:id/complete` | Runner token; lease token; terminal status enum; bounded result/error/thread fields | Completes task with succeeded/failed/cancelled outcome |
+
+The runner token is accepted from either `Bearer` or `Runner` authorization scheme. Agent endpoints must authenticate the runner token on every operation after pairing. Task event and completion writes also carry a lease token, so the service must verify the runner/task/lease tuple and reject stale or stolen leases.
+
+### User-facing Runner routes (mounted after company/platform IAM middleware)
+
+| Method and path | Permission from outer middleware | Behavior |
+| --- | --- | --- |
+| GET `/local-runners` | integration.read | Lists runners visible to the user |
+| POST `/local-runners/pairings` | integration.connect | Creates a pairing request and returns a CLI command |
+| POST `/local-runners/:id/revoke` | integration.connect | Revokes a runner |
+| GET `/local-runner-tasks` | integration.read | Lists tasks, optionally filtered by runnerId |
+| POST `/local-runner-tasks` | integration.execute | Creates task with adapter codex/workbuddy, bounded prompt/workspace, read_only/workspace_write mode and timeout 30–86,400 seconds |
+| GET `/local-runner-tasks/:id` | integration.read | Reads task |
+| POST `/local-runner-tasks/:id/cancel` | integration.execute | Cancels task |
+
+### Runner-specific security requirements
+
+- Pairing is a credential exchange, not a normal CRUD record. Pairing codes must be random, short-lived, single-use, bound to the initiating user/team, stored hashed where possible, and invalidated after successful pairing or revocation.
+- Agent endpoints are intentionally outside end-user authentication, but must not be anonymous: pair requires a valid pairing code; all subsequent agent calls require the runner token.
+- Claim, heartbeat, events and complete must enforce a current lease with fencing/version semantics. A stale runner must not append output or complete a task after the lease has moved.
+- Runner task visibility, creation, cancellation and revocation must enforce user/team ownership at the service layer. The outer route permission only grants an action class.
+- `workspace_write` is a meaningful execution capability, not a cosmetic enum. Require a separate explicit authorization/approval policy, constrain the runner to approved workspace roots, and log the resolved path and execution mode. Never trust a client-supplied workspace string as proof of filesystem authorization.
+- Prompt, result text, event payloads and workspace paths are untrusted input/output. Bound payloads, redact secrets, avoid logging full prompts or credentials by default, and prevent task output from being interpreted as trusted instructions.
+- The CLI command embeds the public server URL and pairing code. Do not log or expose the generated command beyond the initiating user; ensure URL construction respects trusted proxy/public URL configuration.
+- The user-facing task creation endpoint defaults to `read_only`; preserve that safer default. `workspace_write` must never become the implicit default during migration.
+- The route-level request ID uses a timestamp fallback rather than the stricter integration request-ID format; normalize it in the target's shared correlation layer.
+
+### Runner acceptance tests
+
+- Invalid, expired, replayed and cross-team pairing codes are rejected; successful pairing consumes the code exactly once.
+- Runner token authentication rejects missing, revoked, expired and wrong-runner tokens for every agent endpoint.
+- Concurrent claim attempts cannot assign one task to two active runners.
+- Expired/stale lease tokens cannot heartbeat, append events or complete a task; lease fencing prevents an old runner from overwriting a newer attempt.
+- A runner cannot read or mutate another runner's task by guessing its ID.
+- User-facing list/read/create/cancel/revoke operations enforce tenant/team/user scopes.
+- `read_only` tasks cannot modify workspace files; `workspace_write` is blocked unless explicitly authorized and restricted to approved workspace roots.
+- Task cancellation, timeout, runner disconnect and retry preserve a consistent terminal state and do not duplicate external side effects.
+
+### Runner audit completion status
+
+- [x] Enumerated agent-facing pairing, claim, heartbeat, event and completion endpoints.
+- [x] Enumerated user-facing runner and task endpoints and outer permission mapping.
+- [x] Identified pairing-code, runner-token, lease-token and workspace-write security boundaries.
+- [ ] Trace Local Runner service persistence, hashing, expiry, fencing and workspace enforcement.
+- [ ] Map each runner route to source tests and worker execution behavior.
