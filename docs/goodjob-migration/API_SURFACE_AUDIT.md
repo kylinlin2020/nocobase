@@ -114,6 +114,7 @@ Reuse NocoBase Agents/Knowledge only after comparing the existing behavior and s
 - [x] Remaining 14 registered route modules extracted.
 - [x] Complete route-level authorization/validation/side-effect audit for Integration Center HTTP router (see `INTEGRATION_HTTP_ROUTE_AUDIT.md`).
 - [x] CRM core route/service pass 1: customer list/create/duplicate, lead assignment, deal lifecycle and won-order handoff, order creation/edit/status/fulfillment contracts (see `CRM_REPOSITORY_SERVICE_AUDIT.md`).
+- [x] CRM workflow pass 2: customer pool ownership transactions, activities/intelligence review, lead conversion/retention, deal loss/recommendations/archive/delete (see `CRM_WORKFLOW_AUDIT_PASS2.md`).
 - [ ] For the other route modules and remaining CRM endpoints, capture validation schemas, auth middleware, authorization predicate, side effects and persistence behavior.
 - [ ] Link each endpoint to its existing test file/case.
 - [ ] Define destination NocoBase API path and service method for each behavior.
@@ -165,4 +166,5 @@ The complete route registration list in `backend/src/server.ts` contains 29 modu
 - [x] `backend/src/integrations/integration-http-routes.ts`: middleware ordering, public OAuth/webhook ingress, auth and IAM permission mapping, scope propagation, Zod request schemas, Microsoft/Google mail and calendar operations, side-effect and NocoBase migration requirements. See [Integration HTTP route audit](./INTEGRATION_HTTP_ROUTE_AUDIT.md).
 - [ ] `backend/src/integrations/local-runner-http-routes.ts`: independent Runner authentication, pairing, browser sessions, revocation and route-to-test mapping.
 - [x] CRM core first pass: `customers.ts`, `leads.ts`, `lead-assignment.ts`, `deals.ts`, `orders.ts`, `order-service.ts` (see [CRM Repository/Service audit](./CRM_REPOSITORY_SERVICE_AUDIT.md)).
+- [x] CRM workflow second pass: ownership, customer intelligence, activity history, lead conversion/trash and deal closure/recommendations (see [CRM Workflow audit pass 2](./CRM_WORKFLOW_AUDIT_PASS2.md)).
 - [ ] Remaining route modules: repeat this level of endpoint-by-endpoint analysis, prioritizing customers, leads, deals, orders, trade documents, mail/outreach, IAM and prospecting.
