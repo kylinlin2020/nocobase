@@ -51,12 +51,19 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Created isolated migration branch.
 - [x] Read GoodJob root README and package manifests.
 - [x] Enumerated the complete GoodJob Git tree (856 entries; not truncated).
-- [ ] Map every backend module, API route, database table, frontend route/page, and test to a feature.
-- [ ] Identify all implemented vs partial/roadmap features from code and tests.
-- [ ] Review all license files, notices, and bundled third-party components.
-- [ ] Define the NocoBase domain model, plugin boundaries, permissions, events, jobs, and migration strategy.
+- [x] Enumerated all 29 backend route modules and extracted 701 literal route declarations.
+- [x] Enumerated the GoodJob frontend module surface (56 direct modules) and major independent runtimes.
+- [x] Counted 239 test-code files across backend, frontend, integration worker, runner, SDK and WhatsApp service.
+- [x] Established the initial data-model baseline: 132 static SQL tables plus 130 distinct runtime table declarations in `mysql-store.ts`, 182 distinct names in their union; additional repository-owned schema DDL remains to be audited.
+- [x] Created source feature inventory, migration matrix, API surface audit, domain model inventory, target collection model, target architecture, test inventory and security/license constraints.
+- [x] Read root Apache-2.0 license, NOTICE, third-party notices and Communication service GPL-3.0-only notices.
+- [ ] Trace all 701 route declarations to validation, authorization, persistence side effects and tests.
+- [ ] Trace all persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
+- [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
+- [ ] Complete lockfile-level third-party license/provenance review.
+- [ ] Generate the NocoBase 3 application and app-local plugin skeleton using the repository's official generators; this requires a runnable checkout with package installation.
 - [ ] Implement and test the migration workstreams.
-- [ ] Run package checks and application-level end-to-end acceptance.
+- [ ] Run scoped package checks and application-level end-to-end acceptance.
 
 ## Acceptance standard
 
