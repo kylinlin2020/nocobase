@@ -96,7 +96,39 @@
 - [x] Audited webhook event/artifact transaction, dedupe key behavior and replay/link state guards.
 - [x] Audited approval creation/consumption and identified a partial-commit failure branch.
 - [x] Audited atomic daily quota reservation, circuit-breaker locking and call transaction.
-- [ ] Inspect integration schema unique indexes and timestamp column types.
-- [ ] Trace webhook/business writeback workers and prove claim/idempotency behavior under concurrency.
-- [ ] Trace service-layer actor attribution and approval nonce validation.
+- [x] Inspect integration schema unique indexes and timestamp column types; key constraints and DATETIME(3) usage are recorded.
+- [x] Trace webhook/business writeback workers; current single-instance timer and deterministic internal IDs are documented, with no distributed writeback claim.
+- [x] Trace reconciliation actor attribution to authenticated session; clarify approval nonce is stored but not passed as a consumed bearer token.
 - [ ] Map all invariants to source tests and implement NocoBase equivalents.
+
+
+## Schema/index cross-check
+
+Source: `backend/src/integrations/integration-mysql-schema.ts`.
+
+- OAuth transaction state and nonce hashes each have unique indexes; expiry/status and connection/status indexes support cleanup and lookup.
+- Webhook event identity has a unique key on `(connection_id, external_event_id)`; event status, retry and processing-lease indexes are present.
+- Daily quota uses a primary key on `(usage_date, team_id, connection_id, tool_snapshot_id)`, matching the atomic increment predicate.
+- Tool calls have unique keys on request ID and on `(idempotency_key_hash, connection_id, tool_snapshot_id)`.
+- Approval nonce hash is unique; approval status, expiry and call indexes are present.
+- Business writeback has a status/update index and a unique call ID; webhook writeback uses the event row's writeback status.
+- The tables use InnoDB and timestamp columns are `DATETIME(3)`, not timezone-aware SQL timestamp types. Session/Node timezone consistency therefore matters.
+
+This confirms the intended uniqueness constraints for OAuth state/nonce, webhook identity, daily quota, tool-call request/idempotency and approval nonce. It does not by itself prove every migration/upgrade path has successfully applied those indexes in an existing production database; the schema initializer uses conditional column/index helpers and must be exercised against a real upgrade fixture.
+
+## Writeback worker cross-check
+
+Source: `backend/src/integrations/integration-service.ts`.
+
+- A per-service maintenance timer runs a sweep every 60 seconds and immediately once on startup. The sweep calls business writeback and inbound webhook writeback sequentially.
+- Both processors read pending rows in batches and process them in a loop. The repository query does not claim a row or acquire a distributed worker lease for the writeback status.
+- Business writeback uses deterministic activity/todo IDs derived from the call ID and checks for an existing activity/todo before inserting. This is an application-level idempotency safeguard for the current CRM store.
+- Inbound webhook writeback derives a deterministic activity ID from the event ID and checks for an existing activity before persistence. It then records the writeback state as completed or needs_match.
+- This reduces duplicate CRM activity/todo creation in the current single-backend deployment model. It is not a distributed claim protocol: if the backend is horizontally scaled or multiple maintenance loops run concurrently, both can read the same pending row. Notifications can also be duplicated, and check-then-insert against a shared JSON/store abstraction is not a substitute for a database unique constraint.
+- The schema's `integration_events.processing_lease_id` and `processing_lease_expires_at` fields belong to event processing state; the writeback selection methods inspected here do not use those fields to claim CRM writeback work.
+
+**Operational classification:** current writeback is a single-instance maintenance workflow with deterministic internal record IDs, not a horizontally safe queue consumer. Preserve single-instance deployment until an atomic claim/fencing protocol and shared-store idempotency are implemented and tested. Do not horizontally scale the Integration Control Plane maintenance loop based only on the presence of lease columns.
+
+## Approval nonce clarification
+
+The service generates a random value and stores only its SHA-256 hash in `single_use_nonce_hash`; the inspected approve HTTP contract does not accept a nonce value. The actual one-time approval gate is the locked pending-state compare-and-set plus frozen-input/policy/user/grant revalidation. Therefore the nonce column is not demonstrated as a bearer nonce consumed by the approver. Treat it as an opaque unique audit/security field unless another consumer is found; do not claim it independently enforces approval authorization.
