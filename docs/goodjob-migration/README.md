@@ -66,6 +66,25 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [ ] Implement and test the migration workstreams.
 - [ ] Run scoped package checks and application-level end-to-end acceptance.
 
+
+
+## Audit document index
+
+- [Feature inventory](./FEATURE_INVENTORY.md)
+- [Source-to-target migration matrix](./MIGRATION_MATRIX.md)
+- [Backend API surface audit](./API_SURFACE_AUDIT.md)
+- [Static and runtime data-model audit](./DATA_MODEL_AUDIT.md)
+- [Domain model inventory](./DOMAIN_MODEL_AUDIT.md)
+- [Target NocoBase 3 architecture](./ARCHITECTURE.md)
+- [Target collection model](./TARGET_COLLECTION_MODEL.md)
+- [Data migration plan](./DATA_MIGRATION_PLAN.md)
+- [CRM core behavior audit](./CRM_CORE_AUDIT.md)
+- [Integration center and worker audit](./INTEGRATION_AUDIT.md)
+- [WhatsApp/Communication boundary audit](./COMMUNICATION_AUDIT.md)
+- [Test coverage inventory](./TEST_COVERAGE_AUDIT.md)
+- [Security and license constraints](./SECURITY_AND_LICENSE.md)
+- [Implemented vs deferred scope](./SCOPE_AND_ROADMAP.md)
+
 ## Acceptance standard
 
 A capability is complete only when its source behavior has a destination, its data and permissions are represented, its critical workflows are tested, and the NocoBase 3 UI/API can execute it. A menu, placeholder page, or schema without working behavior does not count as migrated.
