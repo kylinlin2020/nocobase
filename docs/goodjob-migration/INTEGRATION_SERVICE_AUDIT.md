@@ -107,6 +107,38 @@
 
 - [x] Audited Integration Control Plane connector registration, connection scopes, OAuth transaction flow, credential encryption, tool review, egress policy, idempotency and approval creation.
 - [x] Audited Local Runner pairing code, runner token, workspace scope, task creation, lease and completion service paths.
-- [ ] Inspect repository SQL/transaction predicates for OAuth one-time consumption, webhook dedupe, approval single-use, quota atomicity, Runner claim/lease fencing and completion.
+- [x] Inspect Local Runner repository SQL for pairing consumption, claim locking, stale recovery and lease updates; expired-lease predicates and revoke atomicity are identified as gaps.
+- [ ] Inspect Integration Control Plane repository SQL for OAuth one-time consumption, webhook dedupe, approval single-use and quota atomicity.
 - [ ] Trace integration and Runner queue workers, provider drivers and actual local execution-mode enforcement.
 - [ ] Map service invariants to source tests and NocoBase acceptance tests.
+
+
+## Local Runner MySQL repository cross-check
+
+Source: `backend/src/integrations/local-runner-repository.ts`.
+
+### Confirmed persistence guarantees
+
+- Pairing consumption runs in a transaction, locks the unconsumed/non-expired pairing row with `SELECT ... FOR UPDATE`, inserts the runner and marks the pairing consumed in the same transaction.
+- Runner task claim runs in a transaction, locks the active runner row, prevents a second running/cancelling task for that runner, selects the oldest queued task with `FOR UPDATE SKIP LOCKED`, and conditionally changes it from queued to running while writing the lease hash/expiry.
+- Stale recovery clears lease fields and requeues once (attempt count below 2); after the retry threshold it marks the task failed.
+- Heartbeat and completion updates are conditional on task ID, runner ID, lease hash and active task status.
+- Repository SQL deliberately uses `UTC_TIMESTAMP(3)` for comparisons because timestamps are written from a UTC Node process while the production MySQL session timezone may be CST. This is a critical operational invariant for pairing expiry, online status and task leases.
+
+### Newly identified correctness/security gaps
+
+1. **Expired lease is not part of heartbeat predicate:** `heartbeatTask` checks task ID, runner ID, lease hash and status, but does not require the existing `lease_expires_at` to still be in the future. If the lease has expired but stale recovery has not yet run, a delayed heartbeat carrying the old token can extend it. The target should require `lease_expires_at > UTC_TIMESTAMP(3)` in the conditional update.
+2. **Expired lease is not part of completion predicate:** `completeTask` likewise checks task ID, runner ID, lease hash and status but not lease expiry. A late completion can win a race against stale recovery. Require an unexpired lease and use a fencing/version token so only the current attempt can complete.
+3. **Runner revocation is not transactional with task cancellation:** `revokeRunner` first revokes the runner, then separately cancels queued/running/cancelling tasks. A process/database failure between the two updates can leave tasks apparently active even though the runner token is revoked. Target implementation should use one transaction and an explicit terminal/revoked event.
+4. **Workspace-write enforcement is not visible in the persistence layer:** task rows store `execution_mode`; repository claim returns the task. This is expected for persistence, but the actual local executor must enforce read-only vs workspace-write at OS/sandbox boundary. Do not treat DB state as enforcement.
+5. **Time correctness is non-negotiable:** retain UTC-based expiry comparisons in the target regardless of database server/session timezone. Add tests with a non-UTC database session.
+
+### Target acceptance additions
+
+- An expired lease token cannot heartbeat or complete even if stale recovery has not yet run.
+- A delayed heartbeat racing with recovery and a new claim cannot resurrect or overwrite the new attempt.
+- A completion racing with recovery is accepted only for the current unexpired lease/fencing generation.
+- Revocation and cancellation are atomic; after a successful revoke no queued/running/cancelling task remains executable.
+- Pairing, task lease and online status tests pass with the database session timezone deliberately set away from UTC.
+
+Repository inspection has therefore partially completed the earlier TODO: Runner claim and pairing transaction behavior is now source-audited; Integration Control Plane transaction predicates remain open.
