@@ -48,16 +48,17 @@ The split is by business ownership and lifecycle, not by original Express route 
 
 ## 3. NocoBase platform reuse
 
-Use the NocoBase 3 platform capability when it satisfies the domain contract:
+Use the NocoBase 3 platform capability when it satisfies the domain contract. The inspected Default App Template registers Authentication, Authorization, Users, Files, Notifications, Scheduler, Mail and Agents on the server/client sides as applicable, plus Message Broker and Concurrency on the server.
 
 - Authentication and users for identity and sessions.
 - Authorization, roles and data scopes for permission enforcement.
 - Collections and repositories for persisted domain data.
-- Files and document extraction capabilities for uploaded trade and knowledge files.
+- Files for uploaded trade and knowledge files.
 - Notifications and email for user-facing delivery.
-- Agents and knowledge capabilities for agent/model runtime where compatible.
-- Scheduled tasks and job facilities for recurring reminders and orchestration.
-- Approval capabilities for governed external side effects.
+- Agents for model/runner and conversation capabilities where compatible.
+- Scheduler/jobs for recurring reminders and orchestration.
+- Knowledge is available as a plugin package but is not registered by the inspected Default App Template; enable it explicitly only after contract and permission review.
+- Multi-stage Approval is a Pro capability requiring the compatible `@nocobase/app-plugin-approval` package. If the deployment has no authorized Pro package, implement GoodJob's approval semantics in app-owned services/collections; simple NocoBase Workflows do not replace the full multi-stage engine.
 
 GoodJob-specific business rules remain in domain services. Do not duplicate platform authentication, generic file storage, generic notification delivery, or generic role management in GoodJob plugins.
 
