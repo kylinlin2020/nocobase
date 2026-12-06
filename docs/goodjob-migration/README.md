@@ -87,6 +87,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [CRM workflow audit pass 2](./CRM_WORKFLOW_AUDIT_PASS2.md)
 - [CRM workflow audit pass 3](./CRM_WORKFLOW_AUDIT_PASS3.md)
 - [Trade workflow audit pass 4](./TRADE_WORKFLOW_AUDIT_PASS4.md)
+- [Shipment API audit pass 5](./SHIPMENT_API_AUDIT_PASS5.md)
 - [Integration center and worker audit](./INTEGRATION_AUDIT.md)
 - [Integration HTTP route-level audit](./INTEGRATION_HTTP_ROUTE_AUDIT.md)
 - [Integration Control Plane and Local Runner service audit](./INTEGRATION_SERVICE_AUDIT.md)
