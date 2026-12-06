@@ -67,7 +67,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Complete email and outreach audit pass 8: mailbox credentials, IMAP sync, mail center, outbound idempotency, reply/bounce stages, approval-gated batches, auto-running plan risk and NocoBase outbox design (see `EMAIL_OUTREACH_AUDIT_PASS8.md`).
 - [x] Complete prospect sourcing/qualification audit pass 9: provider query planning, candidate identity/dedup, contact evidence, ICP/contactability approval, idempotent lead conversion and worker/queue recovery (see `PROSPECT_SOURCING_QUALIFICATION_AUDIT_PASS9.md`).
 - [x] Complete identity/lifecycle/suppression audit pass 10: canonical organization mapping, identity conflicts, aliases/group relations, tenant prospect coverage, suppression scopes and CRM lifecycle boundaries (see `IDENTITY_LIFECYCLE_SUPPRESSION_AUDIT_PASS10.md`).
-- [ ] Trace all remaining persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
+- [x] Complete CRM conversion/order lifecycle audit pass 11: lead-to-customer conversion, customer pool claim/release/transfer boundary, deal won/lost/archive lifecycle, won-deal order handoff, order backfill and referential-integrity requirements (see `CRM_CONVERSION_ORDER_LIFECYCLE_AUDIT_PASS11.md`).\n- [ ] Trace all remaining persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
 - [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
 - [ ] Complete lockfile-level third-party license/provenance review.
 - [ ] Generate the NocoBase 3 application and app-local plugin skeleton using the repository's official generators; this requires a runnable checkout with package installation.
