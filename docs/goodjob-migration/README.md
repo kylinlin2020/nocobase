@@ -60,6 +60,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [x] Read root Apache-2.0 license, NOTICE, third-party notices and Communication service GPL-3.0-only notices.
 - [x] Complete detailed HTTP/service/repository audits for Integration Center and Local Runner: OAuth/webhook/approval/quota transactions, schema indexes, Runner leases and writeback worker assumptions. Approval partial-commit and writeback scaling risks are documented; 28 other route modules and full MySQL integration tests remain.
 - [x] Complete first-pass CRM route/service audit for customer creation/scope, lead assignment, deal stage lifecycle, won-order derivation and order transitions.
+- [x] Complete second-pass CRM workflow audit for ownership transactions, customer intelligence review, activity history, lead conversion/retention and deal closure/recommendations.
 - [ ] Trace all remaining persisted domain contracts to runtime repositories and all remaining repository-owned DDL.
 - [ ] Classify each source capability as implemented, partial, experimental, disabled-by-default or roadmap-only.
 - [ ] Complete lockfile-level third-party license/provenance review.
@@ -81,6 +82,7 @@ This repository is a NocoBase 3 source checkout/fork, not an empty generated app
 - [Data migration plan](./DATA_MIGRATION_PLAN.md)
 - [CRM core behavior audit](./CRM_CORE_AUDIT.md)
 - [CRM repository, service and route audit](./CRM_REPOSITORY_SERVICE_AUDIT.md)
+- [CRM workflow audit pass 2](./CRM_WORKFLOW_AUDIT_PASS2.md)
 - [Integration center and worker audit](./INTEGRATION_AUDIT.md)
 - [Integration HTTP route-level audit](./INTEGRATION_HTTP_ROUTE_AUDIT.md)
 - [Integration Control Plane and Local Runner service audit](./INTEGRATION_SERVICE_AUDIT.md)
