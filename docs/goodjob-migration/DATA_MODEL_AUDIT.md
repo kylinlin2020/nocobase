@@ -2,7 +2,7 @@
 
 ## Database baseline
 
-The source file `backend/schema.mysql.sql` contains 132 `CREATE TABLE` definitions at the audited source revision. The target model must be redesigned for NocoBase 3 collections and relationships; this list is a parity checklist, not a recommendation to reproduce the legacy schema literally.
+The source file `backend/schema.mysql.sql` contains 132 `CREATE TABLE` definitions at the audited source revision. This is only the checked-in baseline SQL file. A second pass found 130 distinct named CREATE TABLE targets in `backend/src/mysql-store.ts`; the union of those two sources contains 182 distinct table names. Additional schema creation lives in dedicated repository/service modules and is not yet fully counted. The target model must be redesigned for NocoBase 3 collections and relationships; these names are a parity checklist, not a recommendation to reproduce the legacy schema literally.
 
 ### Tables observed
 
@@ -26,7 +26,7 @@ The source file `backend/schema.mysql.sql` contains 132 `CREATE TABLE` definitio
 
 ## HTTP route registration surface
 
-The backend registers 30 route modules from `backend/src/server.ts`:
+The backend registers 29 route modules from `backend/src/server.ts`:
 
 `communication`, `prospect-list`, `system`, `mail`, `auth`, `outreach`, `deals`, `workspace`, `iam`, `customers`, `ai-engine`, `leads`, `lead-ads`, `notify`, `social`, `commission`, `kb`, `exchange`, `knowledge-exams`, `trade-documents`, `packaging-plans`, `tools`, `organizations`, `agent`, `orders`, `files`, `lead-finder`, `prospecting`, `reports`.
 
@@ -40,7 +40,7 @@ Each route module still needs endpoint-by-endpoint extraction and a NocoBase API
 
 ## Frontend feature module surface
 
-The 50 direct frontend module entries observed under `frontend/src/modules` are:
+The 56 direct frontend module entries observed under `frontend/src/modules` are:
 
 `access-control`, `agent`, `ai-engine-settings`, `auth`, `auto-flow`, `collaboration`, `commission`, `container-load`, `customer-detail`, `customer-intake`, `customers`, `dashboard`, `database-maintenance`, `date-time-picker`, `deals`, `development-email`, `ec-charts`, `email-return-flow`, `events`, `exams`, `exchange`, `file-center`, `insights`, `kb-training`, `knowledge`, `lead-ads`, `lead-finder`, `lead-sources`, `leads`, `logs`, `mail-center`, `maintenance-center`, `models`, `navigation`, `notify-wecom`, `orders`, `outreach`, `packaging-plans`, `plan-tasks`, `platform-approvals`, `products`, `profile`, `prospecting`, `reports`, `sales-skill-center`, `sales-training`, `shared`, `shipments`, `social`, `suppliers`, `tools`, `trade-documents`, `ui`, `wecom`, `whatsapp`, `workspace`.
 
@@ -53,3 +53,23 @@ There are also dedicated integration center and local-runner UI modules under `f
 - Map each frontend module to navigation entries, actions, backend endpoints and role visibility.
 - Review all backend and frontend tests to determine which behaviors are already regression-protected.
 - Design NocoBase collections in domain groups; preserve event ledgers, leases, idempotency and approval/outbox patterns where needed rather than flattening them into ordinary CRUD.
+
+
+## Runtime MySQL schema beyond the static SQL file
+
+The runtime schema is not represented by `backend/schema.mysql.sql` alone. `backend/src/mysql-store.ts` contains 130 distinct named `CREATE TABLE` targets in addition to the 132 distinct table names in the static schema file; their union is 182 distinct table names. Some runtime targets are only declared in the store migration path, and dedicated repositories also own schema creation/migrations.
+
+Runtime-only names found in `mysql-store.ts` include:
+
+`goodjob_schema_migrations`, `customer_ownership_events`, `deal_events`, `plan_tasks`, `plan_templates`, `prospect_touchpoints`, `outbound_email_logs`, `procurement_signals`, `deal_recommendations`, `products`, `shipments`, `orders`, `order_items`, `order_events`, `order_files`, `logs`, `provider_response_cache`, `prospect_schedules`, `prospect_run_feed_events`, `market_opportunity_batches`, `market_opportunity_snapshots`, `market_opportunity_calculation_events`, `agent_runs`, `agent_run_steps`, `agent_run_events`, `agent_mission_checkpoints`, `agent_memories`, `agent_knowledge_documents`, `agent_trigger_rules`, `agent_trigger_events`, `agent_model_calls`, `agent_evaluation_runs`, `outreach_sequences`, `prospect_outreach_batches`, `prospect_outreach_plans`, `customer_maintenance_watches`, `sales_distillations`, `sales_playbook_activations`, `sales_training_runs`, `prospect_candidate_processing`, `trade_document_recognition_templates`, `wecom_command_endpoints`, `wecom_member_bindings`, `wecom_command_receipts`, `whatsapp_bindings`, `whatsapp_messages`, `daily_reports`, `daily_report_comments`, `internal_messages`, `peers`.
+
+This confirms that the static 132-table list is not the complete GoodJob persistence model. In particular, orders, order items, order events, shipments, products, file governance, mail and integration persistence must be traced through runtime schema builders and repositories, not inferred from the static SQL file alone.
+
+## Data model risks identified
+
+- GoodJob uses both a static MySQL schema and runtime schema creation/migration logic; a table-name-only audit is insufficient.
+- Some high-value business records are persisted in runtime-created tables (for example `orders`, `order_items`, `order_events`) and would be missed by reading only `schema.mysql.sql`.
+- CRM data includes generated tenant projections and owner/team columns; NocoBase data scopes must preserve the effective isolation semantics rather than merely copying the columns.
+- Prospecting execution state includes lease fencing tokens, epochs, checkpoints, idempotency keys, request hashes and accounting evidence; these are correctness controls, not optional metadata.
+- Agent jobs and payloads have dedicated security/encryption helpers; do not import or expose raw payloads as ordinary UI-readable fields.
+- The source includes separate file, mail, integration, knowledge governance, IAM and approval repositories; their schema contracts must be audited independently.
